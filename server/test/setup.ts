@@ -5,3 +5,4 @@ process.env.SITE_ORIGIN = 'https://example.test';
 process.env.SMTP_HOST = '';
 console.warn = () => {};
 process.env.RATE_LIMIT = '0';
+process.env.PUBLIC_SIGNUP = '1';

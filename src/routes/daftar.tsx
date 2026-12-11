@@ -4,6 +4,9 @@ import { seo } from '@/lib/seo';
 import { Page } from '@/components/page';
 import pb from '@/lib/pocketbase-client';
 import { AccountForm } from '@/components/auth/account-form';
+import { PageHead } from '@/components/page';
+import { whatsappUrl } from '@/data/seminar';
+import { PUBLIC_SIGNUP_OPEN } from '@/lib/site';
 
 export function meta({ matches, location }: Route.MetaArgs) {
 	return seo({ matches, location }, {
@@ -19,6 +22,15 @@ export function loader() {
 }
 
 export default function Daftar() {
+	if (!PUBLIC_SIGNUP_OPEN) {
+		return (
+			<Page size="form">
+				<PageHead title="Pendaftaran lewat WhatsApp">Untuk saat ini pendaftaran peserta dilakukan lewat admin di WhatsApp. Setelah terdaftar, akun Anda dibuatkan oleh admin.</PageHead>
+				<a className="ax-link-button primary" href={whatsappUrl} target="_blank" rel="noreferrer">Daftar lewat WhatsApp</a>
+			</Page>
+		);
+	}
+
 	return (
 		<Page size="form">
 			<AccountForm />

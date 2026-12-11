@@ -1,4 +1,5 @@
 import { type Collection, type Rules, parseField } from './model.ts';
+import { env } from './env.ts';
 import { register } from './registry.ts';
 import {
 	admin, authed, changed, isAdmin, isOwner, no, ownerCreate, ownerOrAdminRow, readAdmin, readAll, readAuthed,
@@ -71,10 +72,13 @@ export const users = define('users', {
 	hooks: usersHooks,
 	rules: {
 		read: (auth) => (!auth ? 'none' : isAdmin(auth) ? 'all' : { sql: '`id` = ?', params: [auth.id] }),
-		create: ({ body }) =>
-			(!('role' in body) || body.role === 'participant')
-			&& (!('participant_status' in body) || body.participant_status === 'pending')
-			&& (!('is_demo' in body) || body.is_demo === false),
+		// Pendaftaran lewat WhatsApp: pengunjung tidak bisa membuat akun sendiri kecuali PUBLIC_SIGNUP=1.
+		create: ({ auth, body }) =>
+			isAdmin(auth)
+			|| (env.publicSignup
+				&& (!('role' in body) || body.role === 'participant')
+				&& (!('participant_status' in body) || body.participant_status === 'pending')
+				&& (!('is_demo' in body) || body.is_demo === false)),
 		update: (c) => isAdmin(c.auth) || (!!c.auth && c.auth.id === c.existing?.id && !changed(c, 'role') && !changed(c, 'participant_status') && !changed(c, 'is_demo')),
 		delete: (c) => !!c.auth && c.auth.id === c.existing?.id,
 	},

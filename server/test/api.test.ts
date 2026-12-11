@@ -89,6 +89,30 @@ describe('akun', () => {
 		assert.equal(lp.json.items[0].current_level, 1);
 	});
 
+	test('pendaftaran publik ditutup: pengunjung ditolak, admin tetap bisa membuat akun', async () => {
+		const { env } = await import('../env.ts');
+		const admin = await makeAdmin();
+
+		env.publicSignup = false;
+
+		try {
+			const body = { password: PW, passwordConfirm: PW };
+			const anon = await api('POST', '/api/collections/users/records', { json: { email: 'tutup@example.test', ...body } });
+
+			assert.equal(anon.status, 403);
+
+			const made = await api('POST', '/api/collections/users/records', { token: admin.token, json: { email: 'dibuat-admin@example.test', ...body } });
+
+			assert.equal(made.status, 200, JSON.stringify(made.json));
+
+			const login = await api('POST', '/api/collections/users/auth-with-password', { json: { identity: 'dibuat-admin@example.test', password: PW } });
+
+			assert.equal(login.status, 200);
+		} finally {
+			env.publicSignup = true;
+		}
+	});
+
 	test('tidak bisa mendaftar sebagai admin atau mengisi verified', async () => {
 		const bad = await api('POST', '/api/collections/users/records', { json: { email: 'x@example.test', password: PW, passwordConfirm: PW, role: 'admin' } });
 

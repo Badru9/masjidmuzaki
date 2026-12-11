@@ -6,7 +6,9 @@ import { Input } from '@/components/arc/input/input';
 import { PasswordField } from '@/components/arc/password-field/password-field';
 import { PageHead } from '@/components/page';
 import { useAuth } from '@/hooks/use-auth';
+import { whatsappUrl } from '@/data/seminar';
 import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
+import { PUBLIC_SIGNUP_OPEN } from '@/lib/site';
 
 export function LoginForm() {
 	const { login } = useAuth();
@@ -40,7 +42,9 @@ export function LoginForm() {
 				{message && <Alert tone="danger" title="Belum bisa masuk">{message}</Alert>}
 				<div className="ax-primary"><Button type="submit" size="lg" loading={busy}>{busy ? 'Memproses' : 'Masuk'}</Button></div>
 				<div className="ax-split-links">
-					<Link className="ax-text-link" to="/daftar">Buat akun baru</Link>
+					{PUBLIC_SIGNUP_OPEN
+						? <Link className="ax-text-link" to="/daftar">Buat akun baru</Link>
+						: <a className="ax-text-link" href={whatsappUrl} target="_blank" rel="noreferrer">Daftar lewat WhatsApp</a>}
 					<Link className="ax-text-link" to="/lupa-password">Lupa kata sandi?</Link>
 				</div>
 			</form>

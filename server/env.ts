@@ -9,6 +9,8 @@ export const env = {
 	siteOrigin: (process.env.SITE_ORIGIN || 'http://localhost:3000').replace(/\/$/, ''),
 	/** Aktifkan bila server berada di belakang proxy (Hostinger): alamat IP dibaca dari X-Forwarded-For. */
 	trustProxy: flag(process.env.TRUST_PROXY),
+	/** Pendaftaran akun oleh pengunjung. Bawaan: tertutup. Admin tetap bisa membuat akun peserta. */
+	publicSignup: flag(process.env.PUBLIC_SIGNUP),
 	smtp: {
 		host: process.env.SMTP_HOST || '',
 		port: Number(process.env.SMTP_PORT || 465),
