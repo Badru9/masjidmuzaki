@@ -19,6 +19,8 @@ export const env = {
 	},
 	adminEmail: (process.env.ADMIN_EMAIL || '').trim().toLowerCase(),
 	adminPassword: process.env.ADMIN_PASSWORD || '',
+	/** Sekali pakai: ganti email akun admin lama ini menjadi ADMIN_EMAIL (data akun tetap sama). */
+	adminRenameFrom: (process.env.ADMIN_RENAME_FROM || '').trim().toLowerCase(),
 	adminName: process.env.ADMIN_NAME || 'Admin Masjid Muzaki',
 };
 

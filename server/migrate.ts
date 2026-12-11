@@ -6,6 +6,7 @@ import { hashPassword } from './password.ts';
 import { ensureLevelProgress } from './hooks/index.ts';
 import { systemCreate } from './system.ts';
 import { uniqueName } from './records.ts';
+import { nowStamp } from './util.ts';
 
 function columnType(f: Field): string {
 	if (f.multi || f.kind === 'json') return 'TEXT';
@@ -82,6 +83,7 @@ export async function migrate(): Promise<void> {
 /** Buat admin pertama dari ADMIN_EMAIL dan ADMIN_PASSWORD bila belum ada admin sama sekali. */
 export async function ensureFirstAdmin(): Promise<void> {
 	if (!env.adminEmail || !env.adminPassword) return;
+	if (env.adminRenameFrom) await renameAdminEmail();
 
 	const [row] = await query<{ n: number }>("SELECT COUNT(*) AS n FROM `users` WHERE `role` = 'admin'");
 
@@ -101,4 +103,25 @@ export async function ensureFirstAdmin(): Promise<void> {
 	await exec('UPDATE `users` SET `password_hash` = ?, `token_version` = 0 WHERE `id` = ?', [await hashPassword(env.adminPassword), user.id]);
 	await ensureLevelProgress(String(user.id));
 	console.log(`[admin] Akun admin pertama dibuat: ${env.adminEmail}. Hapus ADMIN_PASSWORD dari pengaturan setelah ini.`);
+}
+
+/**
+ * Ganti email admin lama (ADMIN_RENAME_FROM) menjadi ADMIN_EMAIL dan atur kata sandinya dari ADMIN_PASSWORD.
+ * Akunnya sama, jadi event dan data lain tetap milik akun itu. Tidak melakukan apa pun bila akun lama
+ * tidak ada atau ADMIN_EMAIL sudah dipakai akun lain, jadi aman tetap terpasang saat start berikutnya.
+ */
+async function renameAdminEmail(): Promise<void> {
+	if (env.adminPassword.length < 8) throw new Error('ADMIN_PASSWORD minimal 8 karakter.');
+
+	const [old] = await query<{ id: string; role: string }>('SELECT `id`, `role` FROM `users` WHERE `email` = ?', [env.adminRenameFrom]);
+	const [taken] = await query<{ id: string }>('SELECT `id` FROM `users` WHERE `email` = ?', [env.adminEmail]);
+
+	if (!old || taken) return;
+	if (old.role !== 'admin') throw new Error(`ADMIN_RENAME_FROM (${env.adminRenameFrom}) bukan akun admin.`);
+
+	await exec(
+		'UPDATE `users` SET `email` = ?, `verified` = 1, `password_hash` = ?, `token_version` = `token_version` + 1, `updated` = ? WHERE `id` = ?',
+		[env.adminEmail, await hashPassword(env.adminPassword), nowStamp(), old.id],
+	);
+	console.log(`[admin] Email admin diganti dari ${env.adminRenameFrom} menjadi ${env.adminEmail}. Hapus ADMIN_PASSWORD dan ADMIN_RENAME_FROM dari pengaturan.`);
 }
