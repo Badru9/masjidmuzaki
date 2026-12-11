@@ -47,7 +47,7 @@ export const usersHooks: Hooks = {
 	},
 	async afterCreate({ record }) {
 		await ensureLevelProgress(String(record.id));
-		await sendVerificationEmail(record);
+		if (!record.verified) await sendVerificationEmail(record);
 	},
 };
 

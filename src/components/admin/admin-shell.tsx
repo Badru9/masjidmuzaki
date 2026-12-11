@@ -15,6 +15,7 @@ import { EventManager } from '@/components/admin/event-manager';
 import { TicketManager } from '@/components/admin/ticket-manager';
 import { NetworkManager } from '@/components/admin/network-manager';
 import { ContactSettings } from '@/components/admin/contact-settings';
+import { ParticipantForm } from '@/components/admin/participant-form';
 
 const totalLessonCount = totalFinalTasks;
 const menus = [
@@ -56,6 +57,7 @@ export function AdminShell() {
 	const [loading, setLoading] = useState(true);
 	const [stageFilter, setStageFilter] = useState('all');
 	const [seatFilter, setSeatFilter] = useState('all');
+	const [addingParticipant, setAddingParticipant] = useState(false);
 
 	useEffect(() => {
 		Promise.all([
@@ -198,6 +200,9 @@ export function AdminShell() {
 				{loading ? <p>Memuat data admin…</p> : page === 'peserta' ? (
 					<>
 						<h1>Daftar Peserta</h1>
+						{addingParticipant
+							? <ParticipantForm onCreated={(u) => setUsers((prev) => [u, ...prev])} onClose={() => setAddingParticipant(false)} />
+							: <p><Button type="button" onClick={() => setAddingParticipant(true)}>Tambah peserta</Button></p>}
 						<div className="panel">
 							<div className="toolbar">
 								<label className="field">Tahap usaha

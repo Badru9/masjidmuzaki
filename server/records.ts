@@ -302,7 +302,7 @@ export async function createRecord(col: Collection, auth: AuthInfo | null, input
 
 	const record: Row = { ...defaults(col), ...body, id: newId(), created: nowStamp(), updated: nowStamp() };
 
-	if (col.auth) await prepareNewUser(record, input.body);
+	if (col.auth) await prepareNewUser(record, input.body, auth);
 
 	const uploads = await applyUploads(col, record, input.files);
 
@@ -410,7 +410,7 @@ export async function deleteRecord(col: Collection, auth: AuthInfo | null, id: s
 
 // ---- akun pengguna
 
-async function prepareNewUser(record: Row, raw: Row): Promise<void> {
+async function prepareNewUser(record: Row, raw: Row, auth: AuthInfo | null): Promise<void> {
 	const password = String(raw.password ?? '');
 
 	if (password.length < 8) throw fieldError('password', 'validation_length_out_of_range', 'Kata sandi minimal 8 karakter.');
@@ -419,7 +419,8 @@ async function prepareNewUser(record: Row, raw: Row): Promise<void> {
 
 	record.password_hash = await hashPassword(password);
 	record.token_version = 0;
-	record.verified = false;
+	// Hanya admin yang boleh memastikan email sudah benar (mis. peserta yang mendaftar lewat WhatsApp).
+	record.verified = auth?.role === 'admin' && record.verified === true;
 }
 
 async function prepareUserUpdate(record: Row, existing: Row, raw: Row, auth: AuthInfo | null): Promise<void> {

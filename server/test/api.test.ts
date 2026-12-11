@@ -108,6 +108,12 @@ describe('akun', () => {
 			const login = await api('POST', '/api/collections/users/auth-with-password', { json: { identity: 'dibuat-admin@example.test', password: PW } });
 
 			assert.equal(login.status, 200);
+			assert.equal(made.json.verified, false);
+
+			const vouched = await api('POST', '/api/collections/users/records', { token: admin.token, json: { email: 'terverifikasi@example.test', verified: true, ...body } });
+
+			assert.equal(vouched.status, 200, JSON.stringify(vouched.json));
+			assert.equal(vouched.json.verified, true);
 		} finally {
 			env.publicSignup = true;
 		}
